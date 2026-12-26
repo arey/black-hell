@@ -20,20 +20,28 @@ trap cleanup EXIT
 
 press() { xdotool keydown "$1"; sleep 0.05; xdotool keyup "$1"; sleep "$2"; }
 
-# Échoue si le jeu a rendu la main à DOS ou si l'image est vide
+fail() {
+  echo "ÉCHEC $1" >&2
+  cat "$TMP/dosbox.log" >&2
+  exit 1
+}
+
+# Attend une image d'au moins $2 couleurs, jusqu'à 20 secondes.
+# Échoue si le jeu a rendu la main à DOS ou si l'image reste vide.
 check() {
-  import -window root "$SHOTS/$1.png"
-  if [ -e "$TMP/c/EXITED" ]; then
-    echo "ÉCHEC $1 : le jeu s'est arrêté" >&2
-    exit 1
-  fi
-  local colors
-  colors=$(identify -format %k "$SHOTS/$1.png")
-  if [ "$colors" -lt "$2" ]; then
-    echo "ÉCHEC $1 : $colors couleurs à l'écran, au moins $2 attendues" >&2
-    exit 1
-  fi
-  echo "OK $1 ($colors couleurs)"
+  local colors=0 try
+  for try in $(seq 20); do
+    [ ! -e "$TMP/c/EXITED" ] || fail "$1 : le jeu s'est arrêté"
+    kill -0 "$DOSBOX" 2>/dev/null || fail "$1 : DOSBox s'est arrêté"
+    import -window root "$SHOTS/$1.png"
+    colors=$(identify -format %k "$SHOTS/$1.png")
+    if [ "$colors" -ge "$2" ]; then
+      echo "OK $1 ($colors couleurs)"
+      return
+    fi
+    sleep 1
+  done
+  fail "$1 : $colors couleurs à l'écran, au moins $2 attendues"
 }
 
 start_game() {
