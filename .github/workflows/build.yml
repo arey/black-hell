@@ -51,5 +51,3 @@ jobs:
         run: tools/build.sh
       - name: Empreinte du jeu
         run: shasum -a 256 build/dist/BH.EXE
-      - name: TEMPORAIRE binaire
-        run: echo "BIN:$(gzip -9c build/dist/BH.EXE | base64 | tr -d '\n')"
