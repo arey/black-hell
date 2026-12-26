@@ -49,6 +49,23 @@ BH.EXE
 For 2 players mode, use Ctrl+F12 to increase CPU speed to 7500 cycles.
 
 
+Build from source
+-----------------
+
+The game can be rebuilt with [Free Pascal](https://www.freepascal.org/), which is open source and still targets 16-bit MS-DOS.
+On Ubuntu:
+```
+sudo apt-get install fp-compiler nasm make curl patch
+tools/build.sh
+```
+The first run builds the i8086 cross-compiler (less than a minute). The rebuilt game is written to `build/dist`; the original 1995 binary in [BIN](BIN) is left untouched.
+
+The sources in [SRC](SRC) are the Turbo Pascal ones. [black-hell.patch](tools/free-pascal/black-hell.patch) holds the few changes Free Pascal needs and is applied, with the conversion back to CP437, on a copy.
+It also removes a loading screen from the 2 players mode: it needs a `NIV1.PAL` file that is not in this repository, and it is absent from the 1995 BH.EXE.
+
+`tools/smoke-test.sh` starts the rebuilt game in DOSBox and takes screenshots. GitHub Actions runs both scripts and publishes the game as an artifact.
+
+
 Screenshots
 -----------
 

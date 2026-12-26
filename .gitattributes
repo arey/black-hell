@@ -1,0 +1,2 @@
+# Les sources DOS et leur correctif gardent leurs fins de ligne CRLF
+*.patch -text

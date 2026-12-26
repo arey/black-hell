@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Lance build/dist/BH.EXE dans DOSBox, sans écran, et vérifie que le menu,
+# le jeu à 1 joueur, le jeu à 2 joueurs et la page d'information s'affichent.
+# Les captures sont déposées dans build/screenshots.
+#
+# Prérequis Ubuntu : sudo apt-get install dosbox xvfb xdotool imagemagick
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+DIST=$ROOT/build/dist
+SHOTS=$ROOT/build/screenshots
+TMP=$(mktemp -d)
+PIDS=()
+
+cleanup() {
+  for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+press() { xdotool keydown "$1"; sleep 0.05; xdotool keyup "$1"; sleep "$2"; }
+
+# Échoue si le jeu a rendu la main à DOS ou si l'image est vide
+check() {
+  import -window root "$SHOTS/$1.png"
+  if [ -e "$TMP/c/EXITED" ]; then
+    echo "ÉCHEC $1 : le jeu s'est arrêté" >&2
+    exit 1
+  fi
+  local colors
+  colors=$(identify -format %k "$SHOTS/$1.png")
+  if [ "$colors" -lt "$2" ]; then
+    echo "ÉCHEC $1 : $colors couleurs à l'écran, au moins $2 attendues" >&2
+    exit 1
+  fi
+  echo "OK $1 ($colors couleurs)"
+}
+
+start_game() {
+  rm -rf "$TMP/c"
+  cp -r "$DIST" "$TMP/c"
+  dosbox -conf "$TMP/dosbox.conf" >"$TMP/dosbox.log" 2>&1 &
+  DOSBOX=$!
+  PIDS+=("$DOSBOX")
+  sleep 4
+}
+
+stop_game() { kill "$DOSBOX"; wait "$DOSBOX" 2>/dev/null || true; }
+
+rm -rf "$SHOTS"
+mkdir -p "$SHOTS"
+cat > "$TMP/dosbox.conf" <<CONF
+[sdl]
+output=surface
+[dosbox]
+memsize=16
+[cpu]
+cycles=fixed 20000
+[mixer]
+nosound=true
+[autoexec]
+mount c $TMP/c
+c:
+BH.EXE
+echo fin > EXITED
+CONF
+
+export DISPLAY=:${SMOKE_DISPLAY:-99} SDL_VIDEODRIVER=x11
+Xvfb "$DISPLAY" -screen 0 800x600x24 >/dev/null 2>&1 &
+PIDS+=($!)
+sleep 1
+
+start_game
+check menu 50
+press Return 6
+check 1-joueur 50
+stop_game
+
+start_game
+press Down 0.6
+press Return 6
+check 2-joueurs-selection 20
+press Return 0.8
+press space 5
+check 2-joueurs 20
+stop_game
+
+start_game
+press Down 0.6
+press Down 0.6
+press Return 6
+check options 50
+press Down 0.6
+press Down 0.6
+press Return 3
+check info 50
+stop_game

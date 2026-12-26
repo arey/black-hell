@@ -1,0 +1,40 @@
+name: Recompiler Black Hell
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer Free Pascal, NASM et DOSBox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fp-compiler nasm dosbox xvfb xdotool imagemagick
+      - uses: actions/cache@v6
+        with:
+          path: build/fpc
+          key: fpc-i8086-${{ runner.os }}-${{ hashFiles('tools/build.sh') }}
+      - name: Compiler
+        run: tools/build.sh
+      - name: Lancer le jeu dans DOSBox
+        run: tools/smoke-test.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: black-hell-free-pascal
+          path: build/dist
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures
+          path: build/screenshots

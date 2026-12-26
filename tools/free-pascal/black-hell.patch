@@ -1,0 +1,93 @@
+--- a/G1PLAY.PAS
++++ b/G1PLAY.PAS
+@@ -165,14 +165,14 @@
+ BEGIN
+  Xerror:='';
+  ASM
+-   LES  DI,[BP+4]
++   LES  DI,Xregs
+    MOV  AX,ES:[DI]
+    MOV  BX,ES:[DI+2]
+    MOV  DX,ES:[DI+4]
+    MOV  SI,ES:[DI+6]
+    CALL [XMSDrv]
+    MOV  XMS_Error,bl
+-   LES  DI,[BP+4]
++   LES  DI,Xregs
+    MOV  ES:[DI],AX
+    MOV  ES:[DI+2],BX
+    MOV  ES:[DI+4],DX
+@@ -390,7 +390,7 @@
+    XOR DI,DI
+    ADD DI,Fpage
+    XOR AX,AX
+-   MOV CX,8000d
++   MOV CX,8000
+    REP STOSW
+ END;
+ 
+@@ -840,12 +840,13 @@
+   OUT DX,AX
+ 
+   MOV BX,Fpage
+-  CMP BX,16000d
++  CMP BX,16000
+   JE @Anul
+   MOV Fpage,16000
+-  ret
++  JMP @Fini
+  @Anul:
+   MOV Fpage,0
++ @Fini:
+ END;
+ 
+ PROCEDURE MEM2MX(Page,Taille : WORD);ASSEMBLER;
+--- a/G2PLAY.PAS
++++ b/G2PLAY.PAS
+@@ -156,14 +156,14 @@
+ BEGIN
+  Xerror:='';
+  ASM
+-   LES  DI,[BP+4]
++   LES  DI,Xregs
+    MOV  AX,ES:[DI]
+    MOV  BX,ES:[DI+2]
+    MOV  DX,ES:[DI+4]
+    MOV  SI,ES:[DI+6]
+    CALL [XMSDrv]
+    MOV  XMS_Error,bl
+-   LES  DI,[BP+4]
++   LES  DI,Xregs
+    MOV  ES:[DI],AX
+    MOV  ES:[DI+2],BX
+    MOV  ES:[DI+4],DX
+@@ -1069,8 +1069,6 @@
+    TIR+128    : BEGIN Play1.Tir:=False;Play1.App:=6;Play1.Ntir:=False END;
+    TIR2       : BEGIN If play2.AutoFire then Play2.tir:=True ELSE Play2.Ntir:=True; END;
+    TIR2+128   : BEGIN Play2.Tir:=False;Play2.App:=6;Play2.Ntir:=False END;
+-   28         : Enter:=True;
+-   156        : Enter:=False;
+    Tmoins     : Inc(SpeedSync);
+    Tplus      : Dec(SpeedSync);
+  END;
+@@ -1334,10 +1332,6 @@
+ For i:=1 to 10 do Get_XMS(i,64);
+ For i:=1 to 2 do New(Player[i]);
+ New(Decors);New(Sp);
+-Decompact('n1dec.ima',2);
+-SetPal('Niv1.pal');
+-MOVE(Decors^,MEM[$A000:0],64000);
+-Delay(2000);
+ AllFalse;
+ Init2Player;
+ For j:=0 to 3 do ColExpl[j]:=0;
+--- a/OPTIONS.PAS
++++ b/OPTIONS.PAS
+@@ -172,7 +172,6 @@
+    OR AL,40h                    { bit 6 à 1                                }
+    OUT DX,AL
+ 
+-   MOV FPAGE,0;
+ END;
+ 
+ PROCEDURE MEM2MX(Page,Taille : WORD);ASSEMBLER;
