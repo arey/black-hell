@@ -42,8 +42,14 @@ build_compiler() {
   src=$tmp/source-$FPC_TAG
   # Sur macOS, l'éditeur de liens ne trouve la bibliothèque C que dans le SDK
   if [ "$(uname)" = Darwin ]; then host_opts=-XR$(xcrun --show-sdk-path); fi
-  # Les processeurs ARM n'ont pas les réels 80 bits du x86 : Free Pascal les émule
-  case $(uname -m) in arm64|aarch64) host_opts="$host_opts -dFPC_SOFT_FPUX80" ;; esac
+  # Les processeurs ARM n'ont pas les réels 80 bits du x86 : le compilateur doit
+  # les émuler, avec deux unités que Free Pascal ne construit pas sur macOS
+  case $(uname -m) in
+    arm64|aarch64)
+      host_opts="$host_opts -dFPC_SOFT_FPUX80"
+      cp "$src/rtl/inc/sfpux80.pp" "$src/rtl/inc/softfpu.pp" "$src/compiler/"
+      ;;
+  esac
   # Les Makefile de Free Pascal cherchent l'assembleur sous ce nom
   ln -s "$(command -v nasm)" "$tmp/bin/msdos-nasm"
   if ! {
