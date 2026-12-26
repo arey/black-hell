@@ -49,22 +49,46 @@ BH.EXE
 For 2 players mode, use Ctrl+F12 to increase CPU speed to 7500 cycles.
 
 
-Build from source
------------------
+Build and run from source
+-------------------------
 
 The game can be rebuilt with [Free Pascal](https://www.freepascal.org/), which is open source and still targets 16-bit MS-DOS.
-On Ubuntu:
-```
-sudo apt-get install fp-compiler nasm make curl patch
-tools/build.sh
-```
+
+### 1. Install the prerequisites
+
+You need Free Pascal and NASM to build, and [DOSBox-X](https://dosbox-x.com/) to play.
+
 On macOS, with [Homebrew](https://brew.sh/):
 ```
 xcode-select --install
-brew install fpc nasm
+brew install fpc nasm dosbox-x
+```
+On Ubuntu:
+```
+sudo apt-get install fp-compiler nasm make curl patch dosbox-x
+```
+
+### 2. Build
+
+From the root of the repository:
+```
 tools/build.sh
 ```
-The first run builds the i8086 cross-compiler (less than a minute). The rebuilt game is written to `build/dist`; the original 1995 binary in [BIN](BIN) is left untouched.
+The first run downloads Free Pascal and builds its MS-DOS cross-compiler, which takes a minute or two. Later runs take a few seconds.
+The game is written to `build/dist`. The original 1995 binary in [BIN](BIN) is left untouched.
+
+If the build fails, the log is in `build/fpc.log`. Delete the `build` directory to start again from scratch.
+
+### 3. Run
+
+Still from the root of the repository:
+```
+dosbox-x -nopromptfolder -set "cpu cycles=60000" -c "mount c \"$PWD/build/dist\"" -c "c:" -c "BH.EXE"
+```
+In the menu, use the up and down arrows, Enter to select and Escape to quit.
+To play the 1995 binary instead, replace `build/dist` with `BIN`.
+
+### How it works
 
 The sources in [SRC](SRC) are the Turbo Pascal ones. [black-hell.patch](tools/free-pascal/black-hell.patch) holds the few changes Free Pascal needs and is applied, with the conversion back to CP437, on a copy.
 It also removes a loading screen from the 2 players mode: it needs a `NIV1.PAL` file that is not in this repository, and it is absent from the 1995 BH.EXE.

@@ -51,3 +51,10 @@ jobs:
         run: tools/build.sh
       - name: Empreinte du jeu
         run: shasum -a 256 build/dist/BH.EXE
+      - name: TEMPORAIRE lancement
+        run: |
+          brew install dosbox-x
+          dosbox-x -nopromptfolder -set "cpu cycles=60000" -c "mount c \"$PWD/build/dist\"" -c "c:" -c "BH.EXE" > dx.log 2>&1 &
+          sleep 25
+          screencapture -x -t jpg s.jpg && sips -Z 700 s.jpg >/dev/null && echo "IMG:$(base64 -i s.jpg | tr -d '\n')"
+          tail -5 dx.log
