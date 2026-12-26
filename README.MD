@@ -20,6 +20,17 @@ This Git repository contains :
 ![Black Hell main menu](IMG/BH01.png?raw=true)
 
 
+Play in the browser
+-------------------
+
+<https://arey.github.io/black-hell/> runs the original 1995 `BH.EXE` with [js-dos](https://js-dos.com/) (DOSBox in WebAssembly).
+The page is published by [web.yml](.github/workflows/web.yml) at each change on `master`. To build and try it locally:
+```
+./web/build.sh
+python3 -m http.server -d build/web   # then open http://localhost:8000
+```
+
+
 Installation
 -------------
 

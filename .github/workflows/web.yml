@@ -1,0 +1,46 @@
+# Builds the browser version, and publishes it on GitHub Pages from master.
+# Needs "GitHub Actions" as the source in Settings > Pages.
+name: web
+
+on:
+  pull_request:
+    paths: ["BIN/**", "web/**", ".github/workflows/web.yml"]
+  push:
+    branches: [master]
+    paths: ["BIN/**", "web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: ./web/build.sh
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: build/web
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
