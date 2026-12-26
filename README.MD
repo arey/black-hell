@@ -58,6 +58,12 @@ On Ubuntu:
 sudo apt-get install fp-compiler nasm make curl patch
 tools/build.sh
 ```
+On macOS, with [Homebrew](https://brew.sh/):
+```
+xcode-select --install
+brew install fpc nasm
+tools/build.sh
+```
 The first run builds the i8086 cross-compiler (less than a minute). The rebuilt game is written to `build/dist`; the original 1995 binary in [BIN](BIN) is left untouched.
 
 The sources in [SRC](SRC) are the Turbo Pascal ones. [black-hell.patch](tools/free-pascal/black-hell.patch) holds the few changes Free Pascal needs and is applied, with the conversion back to CP437, on a copy.
