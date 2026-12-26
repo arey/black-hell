@@ -3,6 +3,7 @@
 #
 # Prérequis : fpc 3.2, nasm, make, curl, patch, iconv
 #   Ubuntu : sudo apt-get install fp-compiler nasm make curl patch
+#   macOS  : xcode-select --install, puis brew install fpc nasm
 #
 # Le compilateur croisé i8086 est construit une seule fois, dans build/fpc.
 # Le jeu prêt à lancer est déposé dans build/dist. BIN/ n'est jamais modifié.
@@ -28,7 +29,7 @@ sha256() {
 }
 
 build_compiler() {
-  local tmp=$BUILD/fpc-src log=$BUILD/fpc.log src
+  local tmp=$BUILD/fpc-src log=$BUILD/fpc.log src host_opts=
   echo "Construction du compilateur croisé Free Pascal $FPC_VERSION (journal : $log)"
   rm -rf "$tmp" "$FPC_HOME"
   mkdir -p "$tmp/bin" "$FPC_HOME/units"
@@ -39,10 +40,13 @@ build_compiler() {
   fi
   tar xzf "$tmp/fpc.tar.gz" -C "$tmp"
   src=$tmp/source-$FPC_TAG
+  # Sur macOS, l'éditeur de liens ne trouve la bibliothèque C que dans le SDK
+  if [ "$(uname)" = Darwin ]; then host_opts=-XR$(xcrun --show-sdk-path); fi
   # Les Makefile de Free Pascal cherchent l'assembleur sous ce nom
   ln -s "$(command -v nasm)" "$tmp/bin/msdos-nasm"
   if ! {
-    make -C "$src" compiler_cycle FPC="$(command -v fpc)" OS_TARGET=msdos CPU_TARGET=i8086 RELEASE=1 &&
+    make -C "$src" compiler_cycle FPC="$(command -v fpc)" OS_TARGET=msdos CPU_TARGET=i8086 RELEASE=1 \
+      OPT="$host_opts" &&
     PATH="$tmp/bin:$PATH" make -C "$src/rtl" all FPC="$src/compiler/ppcross8086" \
       OS_TARGET=msdos CPU_TARGET=i8086 BINUTILSPREFIX=msdos- OPT="$TARGET_OPTS" &&
     "$src/compiler/ppcross8086" -Tmsdos $TARGET_OPTS -Fu"$src/rtl/units/msdos" \

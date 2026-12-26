@@ -38,3 +38,16 @@ jobs:
         with:
           name: captures
           path: build/screenshots
+
+  # Vérifie que la compilation locale fonctionne aussi sur un Mac Apple Silicon
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer Free Pascal et NASM
+        run: brew install fpc nasm
+      - name: Compiler
+        run: tools/build.sh
+      - name: Empreinte du jeu
+        run: shasum -a 256 build/dist/BH.EXE
