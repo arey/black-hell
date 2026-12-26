@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Hell (1995)</title>
+<meta name="description" content="Black Hell, un shoot'em up MS-DOS de 1995 écrit en Turbo Pascal, jouable dans le navigateur.">
+<link rel="stylesheet" href="js-dos.css">
+<style>
+  body { margin: 0 auto; padding: 1rem; max-width: 60rem; background: #000; color: #ddd; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0; color: #f60; font-size: 2rem; font-weight: bold; }
+  h2 { font-size: 1.2rem; font-weight: bold; margin-bottom: .3rem; }
+  a { color: #fb4; }
+  #dos { width: 100%; aspect-ratio: 4 / 3; max-height: 80vh; margin: 1rem 0; }
+  table { border-collapse: collapse; }
+  th, td { padding: .2rem 1rem .2rem 0; text-align: left; }
+  kbd { padding: 0 .35em; border: 1px solid #777; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Black Hell</h1>
+<p>Le jeu MS-DOS de 1995, tel quel, dans votre navigateur. Il se joue au clavier : cliquez d'abord dans l'image.</p>
+<div id="dos"></div>
+<noscript>Le jeu a besoin de JavaScript.</noscript>
+<h2>Touches</h2>
+<table>
+  <tr><th></th><th>Se déplacer</th><th>Tirer</th></tr>
+  <tr><td>Menu</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td><kbd>Entrée</kbd> pour choisir</td></tr>
+  <tr><td>1 joueur</td><td>flèches</td><td><kbd>X</kbd> ou <kbd>Ctrl</kbd></td></tr>
+  <tr><td>2 joueurs, joueur 1</td><td>flèches</td><td><kbd>Entrée</kbd></td></tr>
+  <tr><td>2 joueurs, joueur 2</td><td><kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>W</kbd> en AZERTY,<br><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>Z</kbd> en QWERTY</td><td><kbd>Espace</kbd></td></tr>
+</table>
+<p><kbd>Échap</kbd> revient au menu. <kbd>-</kbd> et <kbd>+</kbd> du pavé numérique règlent la vitesse. Sur Mac, tirez avec <kbd>X</kbd> : <kbd>Ctrl</kbd> et une flèche changent de bureau.</p>
+<p>
+  <a href="https://github.com/arey/black-hell">Code source en Turbo Pascal</a> ·
+  <a href="https://javaetmoi.com/2019/02/black-hell-mon-premier-jeu-video/">L'histoire du jeu</a> ·
+  © 1995 Antoine Rey ·
+  Émulation : <a href="https://github.com/caiiiycuk/js-dos">js-dos</a> (GPL-2.0)
+</p>
+<script src="js-dos.js"></script>
+<script>
+  // Key codes of js-dos, which are those of GLFW.
+  const LEFT_CTRL = 341;
+  let game = null;
+
+  // X also fires: with Ctrl, macOS takes the arrows to change desktop. The game itself never uses X.
+  // Registered before js-dos, so that it does not see the key.
+  for (const [type, pressed] of [["keydown", true], ["keyup", false]]) {
+    window.addEventListener(type, (event) => {
+      if (event.code !== "KeyX" || event.metaKey || !game) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) game.sendKeyEvent(LEFT_CTRL, pressed);
+    }, true);
+  }
+
+  Dos(document.getElementById("dos"), {
+    url: "black-hell.jsdos",
+    pathPrefix: "emulators/",
+    autoStart: true,
+    kiosk: true,
+    noCloud: true,
+    onEvent: (event, ci) => { if (event === "ci-ready") game = ci; },
+  });
+</script>
+</body>
+</html>
